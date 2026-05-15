@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Галерея изображений</title>
+  <style>
+    :root {
+      --bg: #111412;
+      --panel: #1a201d;
+      --panel-soft: rgba(26, 32, 29, 0.72);
+      --text: #f5f2ea;
+      --muted: #b7b9ad;
+      --line: rgba(245, 242, 234, 0.14);
+      --accent: #d88b42;
+      --green: #7bb3a4;
+      --shadow: rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(17, 20, 18, 0.86), rgba(17, 20, 18, 0.94)),
+        url("images/textur.png") center / 620px repeat,
+        var(--bg);
+    }
+
+    /* ОБЩАЯ АНИМАЦИЯ ДЛЯ ВСЕХ КНОПОК И ВВОДА */
+    button, input, a {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    .hero {
+      min-height: 82vh;
+      display: grid;
+      align-content: space-between;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(10, 12, 11, 0.96), rgba(10, 12, 11, 0.58), rgba(10, 12, 11, 0.22)),
+        url("images/intro.jpg") center right / cover no-repeat;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 170px;
+      background: linear-gradient(transparent, var(--bg));
+      pointer-events: none;
+    }
+
+    .nav,
+    .hero-content,
+    .section,
+    .footer {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav {
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 58px;
+      filter: invert(1);
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    /* Анимация ссылки в меню */
+    .nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+    }
+
+    .nav a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(216, 139, 66, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .hero-content {
+      padding: 72px 0 126px;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 900px;
+      margin: 0;
+      font-size: clamp(48px, 9vw, 124px);
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+
+    .lead {
+      max-width: 650px;
+      margin: 26px 0 0;
+      color: var(--muted);
+      font-size: clamp(18px, 2.2vw, 24px);
+      line-height: 1.45;
+    }
+
+    .section {
+      padding: 82px 0;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 28px;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 70px);
+      line-height: 0.96;
+      text-transform: uppercase;
+    }
+
+    .toolbar p {
+      max-width: 620px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Анимация поиска */
+    .search {
+      width: min(360px, 100%);
+      min-height: 46px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 15px rgba(216, 139, 66, 0.2);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    /* Анимация кнопок-фильтров */
+    .filter {
+      min-height: 40px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      background: rgba(245, 242, 234, 0.06);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .filter:hover {
+      border-color: var(--accent);
+      background: rgba(245, 242, 234, 0.1);
+      transform: translateY(-3px);
+    }
+
+    .filter.is-active {
+      color: #111;
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: 0 4px 12px rgba(216, 139, 66, 0.4);
+    }
+
+    .filter:active {
+      transform: scale(0.95);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    /* Анимация карточек */
+    .card {
+      grid-column: span 4;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel-soft);
+      box-shadow: 0 18px 46px var(--shadow);
+      transition: all 0.4s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      border-color: rgba(245, 242, 234, 0.3);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .card.is-wide {
+      grid-column: span 6;
+    }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      display: grid;
+      place-items: center;
+      border: 0;
+      padding: 0;
+      background:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
+        #101311;
+      background-size: 22px 22px;
+      background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.5s ease;
+    }
+
+    .card:hover .thumb img {
+      transform: scale(1.1);
+    }
+
+    .meta {
+      padding: 15px;
+    }
+
+    .meta strong {
+      display: block;
+      overflow: hidden;
+      color: var(--text);
+      font-size: 14px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .meta span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .empty {
+      display: none;
+      padding: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+      background: var(--panel);
+    }
+
+    .empty.is-visible {
+      display: block;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      padding: 28px;
+      background: rgba(7, 8, 8, 0.88);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .lightbox.is-open {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+      opacity: 1;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: var(--text);
+    }
+
+    .lightbox-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Анимация закрытия лайтбокса */
+    .close {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      background: rgba(245, 242, 234, 0.08);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .close:hover {
+      background: var(--accent);
+      color: #111;
+      transform: rotate(90deg);
+    }
+
+    .lightbox-stage {
+      min-height: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58);
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .lightbox.is-open img {
+      transform: scale(1);
+    }
+
+    .footer {
+      padding: 34px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      border-top: 1px solid var(--line);
+      color: rgba(245, 242, 234, 0.62);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 920px) {
+      .hero {
+        min-height: 72vh;
+        background:
+          linear-gradient(180deg, rgba(10, 12, 11, 0.96), rgba(10, 12, 11, 0.58), rgba(10, 12, 11, 0.92)),
+          url("images/intro.jpg") 62% center / cover no-repeat;
+      }
+      .toolbar { grid-template-columns: 1fr; }
+      .search { width: 100%; }
+      .card, .card.is-wide { grid-column: span 6; }
+    }
+
+    @media (max-width: 620px) {
+      .nav, .hero-content, .section, .footer { width: min(100% - 28px, 1180px); }
+      .nav { align-items: flex-start; flex-direction: column; padding: 18px 0; }
+      .brand img { width: 52px; }
+      .hero-content { padding: 56px 0 96px; }
+      .section { padding: 58px 0; }
+      .card, .card.is-wide { grid-column: 1 / -1; }
+      .lightbox { padding: 14px; }
+      .footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav" aria-label="Главная навигация">
+      <div class="brand">
+        <img src="images/logo.png" alt="Логотип">
+        <span>Image<br>gallery</span>
+      </div>
+      <a href="#gallery">Смотреть изображения</a>
+    </nav>
+
+    <div class="hero-content">
+      <p class="eyebrow">Папка images</p>
+      <h1>Галерея всех картинок</h1>
+      <p class="lead">Страница собрана из изображений, которые лежат в папке images: фото, текстуры, логотипы, элементы интерфейса и слои исходного макета.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="gallery">
+      <div class="toolbar">
+        <div>
+          <p class="eyebrow">Коллекция</p>
+          <h2>Изображения</h2>
+          <p>Используйте фильтры или поиск по имени файла. По клику картинка откроется крупно.</p>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Поиск по файлу" aria-label="Поиск по имени файла">
+      </div>
+
+      <div class="filters" aria-label="Фильтры изображений">
+        <button class="filter is-active" type="button" data-filter="all">Все</button>
+        <button class="filter" type="button" data-filter="photo">Фото</button>
+        <button class="filter" type="button" data-filter="texture">Текстуры</button>
+        <button class="filter" type="button" data-filter="logo">Логотипы</button>
+        <button class="filter" type="button" data-filter="text">Текст</button>
+        <button class="filter" type="button" data-filter="ui">UI-слои</button>
+      </div>
+
+      <div class="gallery" id="galleryGrid" aria-live="polite"></div>
+      <div class="empty" id="empty">Ничего не найдено. Попробуйте другой фильтр или запрос.</div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-modal="true" role="dialog">
+    <div class="lightbox-bar">
+      <strong class="lightbox-title" id="lightboxTitle"></strong>
+      <button class="close" type="button" id="closeLightbox" aria-label="Закрыть">×</button>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightboxImage" src="" alt="">
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>Галерея изображений</span>
+    <span id="imageCount"></span>
+  </footer>
+
+  <script>
+    const images = [
+      "6310407_0000s_0000_Guides.png",
+      "6310407_0001s_0000s_0000s_0000_Logo.png",
+      "6310407_0001s_0000s_0000s_0001_Logo.png",
+      "6310407_0001s_0000s_0000s_0002_Logo.png",
+      "6310407_0001s_0000s_0001s_0000_Menu.png",
+      "6310407_0001s_0000s_0001s_0001_Title.png",
+      "6310407_0001s_0000s_0002s_0000_Line.png",
+      "6310407_0001s_0000s_0002s_0001_Rectangle-.png",
+      "6310407_0001s_0001s_0000_Title.png",
+      "6310407_0001s_0001s_0001_Title.png",
+      "6310407_0001s_0001s_0002_Title.png",
+      "6310407_0001s_0001s_0003_Body-text.png",
+      "6310407_0001s_0001s_0004_Body-text.png",
+      "6310407_0001s_0002s_0000_Layer-6.png",
+      "6310407_0001s_0002s_0001_Image.png",
+      "6310407_0001s_0002s_0002_Layer-5.png",
+      "6310407_0001s_0002s_0003_Sparkle.png",
+      "6310407_0001s_0002s_0004_Grid.png",
+      "6310407_0002s_0000s_0000_Title.png",
+      "6310407_0002s_0000s_0001_Body-text.png",
+      "6310407_0002s_0000s_0002_Body-text.png",
+      "6310407_0002s_0000s_0003_Body-text.png",
+      "6310407_0002s_0001s_0000_Rectangle-.png",
+      "6310407_0002s_0001s_0001_Rectangle-.png",
+      "6310407_0002s_0001s_0002_Rectangle-.png",
+      "6310407_0002s_0001s_0003_Rectangle-.png",
+      "6310407_0003s_0000s_0000_Logo.png",
+      "6310407_0003s_0000s_0001_Logo.png",
+      "6310407_0003s_0000_Texture.png",
+      "6310407_0003s_0001_Body-text.png",
+      "6310407_0003s_0002_Sparkle.png",
+      "6310407_0004s_0000s_0000_Title.png",
+      "6310407_0004s_0000s_0001_Body-text.png",
+      "6310407_0004s_0000s_0002_Body-text.png",
+      "6310407_0004s_0000s_0003_Body-text.png",
+      "6310407_0004s_0000_Texture.png",
+      "6310407_0004s_0001s_0000_Layer-3.png",
+      "6310407_0004s_0001s_0001_Layer-4.png",
+      "6310407_0004s_0001s_0002_Layer-1.png",
+      "6310407_0004s_0002s_0000_Rectangle-.png",
+      "6310407_0004s_0002s_0001_Rectangle-.png",
+      "6310407_0005s_0000s_0000_Title.png",
+      "6310407_0005s_0000s_0001_Title.png",
+      "6310407_0005s_0000_Image.png",
+      "6310407_0005s_0001_Rectangle.png",
+      "bg.jpg",
+      "intro.jpg",
+      "logo.png",
+      "textur.png"
+    ];
+
+    const gallery = document.querySelector("#galleryGrid");
+    const empty = document.querySelector("#empty");
+    const search = document.querySelector("#search");
+    const filters = document.querySelectorAll(".filter");
+    const imageCount = document.querySelector("#imageCount");
+    const lightbox = document.querySelector("#lightbox");
+    const lightboxImage = document.querySelector("#lightboxImage");
+    const lightboxTitle = document.querySelector("#lightboxTitle");
+    const closeLightbox = document.querySelector("#closeLightbox");
+
+    let activeFilter = "all";
+
+    function getType(name) {
+      const lower = name.toLowerCase();
+      if (lower.includes("texture") || lower.includes("textur")) return "texture";
+      if (lower.includes("logo")) return "logo";
+      if (lower.includes("title") || lower.includes("body-text")) return "text";
+      if (lower.includes("rectangle") || lower.includes("line") || lower.includes("grid") || lower.includes("menu") || lower.includes("guides")) return "ui";
+      if (lower.includes("image") || lower.endsWith(".jpg")) return "photo";
+      return "ui";
+    }
+
+    function getLabel(type) {
+      const labels = {
+        photo: "Фото", texture: "Текстура", logo: "Логотип", text: "Текстовый слой", ui: "UI-слой"
+      };
+      return labels[type] || "Изображение";
+    }
+
+    function openImage(name) {
+      // ИСПРАВЛЕНО: Добавлены кавычки-тики для путей
+      lightboxImage.src = `images/${name}`;
+      lightboxImage.alt = name;
+      lightboxTitle.textContent = name;
+      lightbox.style.display = "grid";
+      setTimeout(() => lightbox.classList.add("is-open"), 10);
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeImage() {
+      lightbox.classList.remove("is-open");
+      setTimeout(() => {
+        lightbox.style.display = "none";
+        lightboxImage.src = "";
+      }, 300);
+      document.body.style.overflow = "";
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const visible = images.filter((name) => {
+        const type = getType(name);
+        const matchesFilter = activeFilter === "all" || type === activeFilter;
+        const matchesSearch = name.toLowerCase().includes(query);
+        return matchesFilter && matchesSearch;
+      });
+
+      gallery.innerHTML = "";
+      visible.forEach((name) => {
+        const type = getType(name);
+        const card = document.createElement("article");
+        card.className = type === "photo" || type === "texture" ? "card is-wide" : "card";
+
+        const button = document.createElement("button");
+        button.className = "thumb";
+        button.type = "button";
+        // ИСПРАВЛЕНО: Добавлены тики
+        button.setAttribute("aria-label", `Открыть ${name}`);
+        button.addEventListener("click", () => openImage(name));
+
+        const image = document.createElement("img");
+        // ИСПРАВЛЕНО: Добавлены тики
+        image.src = `images/${name}`;
+        image.alt = name;
+        image.loading = "lazy";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        // ИСПРАВЛЕНО: Добавлены тики
+        meta.innerHTML = `<strong title="${name}">${name}</strong><span>${getLabel(type)}</span>`;
+
+        button.append(image);
+        card.append(button, meta);
+        gallery.append(card);
+      });
+
+      // ИСПРАВЛЕНО: Добавлены тики
+      imageCount.textContent = `${visible.length} из ${images.length} файлов`;
+      empty.classList.toggle("is-visible", visible.length === 0);
+    }
+
+    filters.forEach((filter) => {
+      filter.addEventListener("click", () => {
+        filters.forEach((item) => item.classList.remove("is-active"));
+        filter.classList.add("is-active");
+        activeFilter = filter.dataset.filter;
+        render();
+      });
+    });
+
+    search.addEventListener("input", render);
+    closeLightbox.addEventListener("click", closeImage);
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeImage();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeImage();
+    });
+
+    render();
+  </script>
+</body>
+</html>
